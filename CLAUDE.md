@@ -10,6 +10,20 @@ No modificar lógica, rutas, i18n ni estructura de componentes sin que el
 pedido lo requiera explícitamente — los cambios de diseño son de estilos,
 copy y tokens.
 
+## Portada nueva (28/12/2026) — reemplaza a la V2
+
+- `/es` y `/en` se sirven desde `public/web/es.html` y `public/web/en.html`
+  (rewrites `beforeFiles` en `next.config.ts`). Es HTML + GSAP + canvas, sin
+  React ni Tailwind ni `globals.css`. Todo cambio de texto va en los dos idiomas;
+  los textos que cambian al usar los proyectos están en `app.js` (`tx(es, en)`)
+  y los que van dentro de los dibujos en `vis.js` (`EN`).
+- El Brand Kit v1 de abajo **no aplica a esta portada**: usa teal `#0ABAB5`,
+  negro `#0E0E0D`, blanco cálido `#ECEAE5` y Geist. Sigue vigente para
+  `/admin` y `/portal`.
+- El grano se regula en `app.js`: `CANTIDAD`, `TAMANO`, `MOVIMIENTO`.
+- `src/app/[locale]/page.tsx` y `src/components/v2` son la portada anterior y
+  ya no se muestran. Esa versión completa está en la rama `main-v2`.
+
 ## Stack
 
 - Next.js 16 App Router
