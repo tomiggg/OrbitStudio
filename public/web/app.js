@@ -107,11 +107,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 
 history.scrollRestoration='manual';
 { // grano: un mosaico de ruido que solo se traslada, así no obliga a repintar la página
- const CANTIDAD=40,TAMANO=8,MOVIMIENTO=50; // de 0 a 100 cada uno
+ const CANTIDAD=32,TAMANO=8,MOVIMIENTO=50; // de 0 a 100 cada uno
  const D=devicePixelRatio||1,CEL=D>1&&matchMedia('(pointer:coarse)').matches; // en el celular los dibujos son chicos: grano más suave y con cada punto justo sobre los píxeles
  const G=$('.gran'),N=512,k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d'),d=x.createImageData(N,N),q=new Uint32Array(d.data.buffer);
  for(let i=0;i<q.length;i++){const z=Math.random()+Math.random()+Math.random()-1.5;q[i]=(Math.min(255,Math.abs(z)*255)<<24>>>0)|(z>0?0xe5eaec:0x0d0e0e)}
- x.putImageData(d,0,0);G.style.backgroundImage=`url(${k.toDataURL()})`;G.style.opacity=(CANTIDAD/100)**1.5*(CEL?.5:.75);G.style.backgroundSize=(CEL?N*Math.max(1,Math.round(D*.5*(1+TAMANO/100*3)))/D:N/Math.min(2,D)*(1+TAMANO/100*3))+'px';if(CEL)G.style.imageRendering='pixelated';
+ x.putImageData(d,0,0);G.style.backgroundImage=`url(${k.toDataURL()})`;G.style.opacity=(CANTIDAD/100)**1.5*(CEL?.6:.75);G.style.backgroundSize=(CEL?N*Math.max(1,Math.round(D*.5*(1+TAMANO/100*3)))/D:N/Math.min(2,D)*(1+TAMANO/100*3))+'px';if(CEL)G.style.imageRendering='pixelated';
  if(!calm&&MOVIMIENTO)setInterval(()=>{const al=()=>Math.round((Math.random()*500-250)*D)/D;if(!document.hidden)G.style.transform=`translate3d(${al()}px,${al()}px,0)`},1000/(2+MOVIMIENTO*.22));
 }
 $('#top').onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})};
