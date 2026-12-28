@@ -10,11 +10,13 @@ function visuales(root){ranuras=$$('[data-s]',root).map(el=>({el,e:+el.dataset.s
 const enVista=r=>{const q=r.el.getBoundingClientRect();if(q.bottom<-40||q.top>innerHeight+40)return 0;if(!r.el.matches('.tir'))return q;return $$('i',r.el).some(i=>{const k=i.getBoundingClientRect();return k.right>0&&k.left<innerWidth})?q:0};
 
 /* el menú se corre al bajar y vuelve al subir, así no tapa nada */
-let yAnt=0;addEventListener('scroll',()=>{const y=scrollY;if(self.quieto>performance.now()){yAnt=y;return}if(Math.abs(y-yAnt)<6)return;$('nav').classList.toggle('sube',y>yAnt&&y>innerHeight*.5);yAnt=y},{passive:true});$('nav').addEventListener('focusin',()=>$('nav').classList.remove('sube'));/* si el equipo no llega a dibujar a tiempo, baja la definición de a poco en vez de trabarse */
-let nit=1,lento=0,ant=0;gsap.ticker.lagSmoothing(500,33);
-gsap.ticker.add(()=>{const n=performance.now(),d=n-ant;ant=n;if(d>200||document.hidden)return;lento=lento*.96+(d>24?1:0)*.04;if(lento>.45&&nit>.55){nit=Math.max(.55,nit*.85);lento=0}});
+let yAnt=0;addEventListener('scroll',()=>{const y=scrollY;if(self.quieto>performance.now()){yAnt=y;return}if(Math.abs(y-yAnt)<6)return;$('nav').classList.toggle('sube',y>yAnt&&y>innerHeight*.5);yAnt=y},{passive:true});$('nav').addEventListener('focusin',()=>$('nav').classList.remove('sube'));
+/* si el equipo no llega: primero dibuja 30 veces por segundo y solo si sigue sin llegar baja la definición, nunca a menos de 2x.
+   Un celular en bajo consumo va siempre a 30, y eso no es ir lento: no hay que quitarle definición. */
+let nit=3,cada=1000/60,lento=0,muy=0,ant=0;gsap.ticker.lagSmoothing(500,33);
+gsap.ticker.add(()=>{const n=performance.now(),d=n-ant;ant=n;if(d>200||document.hidden)return;lento=lento*.96+(d>24?1:0)*.04;muy=muy*.96+(d>45?1:0)*.04;if(lento>.45)cada=1000/30;if(muy>.45&&nit>2){nit=Math.max(2,nit*.85);muy=0}});
 function cuadro(){const n=performance.now();if(document.hidden)return;
- for(const r of ranuras){if(n-r.ult<1000/60-4)continue;if(calm&&r.ult>0&&r.ok&&r.e!==5&&r.e!==12&&r.pa===r.el.dataset.p)continue;r.pa=r.el.dataset.p;const q=enVista(r);if(!q)continue;r.ult=n;const W=r.el.clientWidth,H=r.el.clientHeight,d=Math.min(devicePixelRatio||1,2*nit),t=calm&&r.e!==6?3:n/1000,uno=r.cs.length===1,c=uno?r.cs[0].getContext('2d'):master,w=Math.round(W*d),h=Math.round(H*d);
+ for(const r of ranuras){if(n-r.ult<cada-4)continue;if(calm&&r.ult>0&&r.ok&&r.e!==5&&r.e!==12&&r.pa===r.el.dataset.p)continue;r.pa=r.el.dataset.p;const q=enVista(r);if(!q)continue;r.ult=n;const W=r.el.clientWidth,H=r.el.clientHeight,d=Math.min(devicePixelRatio||1,nit),t=calm&&r.e!==6?3:n/1000,uno=r.cs.length===1,c=uno?r.cs[0].getContext('2d'):master,w=Math.round(W*d),h=Math.round(H*d);
   if(c.canvas.width!==w||c.canvas.height!==h){c.canvas.width=w;c.canvas.height=h}c.setTransform(d,0,0,d,0,0);if(r.e>3)c.clearRect(0,0,W,H);r.ok=VIS.pinta(c,W,H,t,r.e,{p:r.mem.p=(r.mem.p||0)+((+r.el.dataset.prog||0)-(r.mem.p||0))*(calm?1:.11),paso:+r.el.dataset.p||0,mem:r.mem})!==false;if(uno)continue;
   const N=r.cs.length,k=h/N;r.cs.forEach((s,i)=>{const y=Math.floor(i*k),b=Math.min(h-y,Math.ceil(k)+1);if(s.width!==w||s.height!==b){s.width=w;s.height=b}s.getContext('2d').drawImage(master.canvas,0,y,w,b,0,0,w,b)})}}
 gsap.ticker.add(cuadro);
@@ -106,10 +108,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 history.scrollRestoration='manual';
 { // grano: un mosaico de ruido que solo se traslada, así no obliga a repintar la página
  const CANTIDAD=40,TAMANO=8,MOVIMIENTO=50; // de 0 a 100 cada uno
+ const D=devicePixelRatio||1,CEL=D>1&&matchMedia('(pointer:coarse)').matches; // en el celular los dibujos son chicos: grano más suave y con cada punto justo sobre los píxeles
  const G=$('.gran'),N=512,k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d'),d=x.createImageData(N,N),q=new Uint32Array(d.data.buffer);
  for(let i=0;i<q.length;i++){const z=Math.random()+Math.random()+Math.random()-1.5;q[i]=(Math.min(255,Math.abs(z)*255)<<24>>>0)|(z>0?0xe5eaec:0x0d0e0e)}
- x.putImageData(d,0,0);G.style.backgroundImage=`url(${k.toDataURL()})`;G.style.opacity=(CANTIDAD/100)**1.5*.75;G.style.backgroundSize=N/Math.min(2,devicePixelRatio||1)*(1+TAMANO/100*3)+'px';
- if(!calm&&MOVIMIENTO)setInterval(()=>{if(!document.hidden)G.style.transform=`translate3d(${(Math.random()*500-250)|0}px,${(Math.random()*500-250)|0}px,0)`},1000/(2+MOVIMIENTO*.22));
+ x.putImageData(d,0,0);G.style.backgroundImage=`url(${k.toDataURL()})`;G.style.opacity=(CANTIDAD/100)**1.5*(CEL?.5:.75);G.style.backgroundSize=(CEL?N*Math.max(1,Math.round(D*.5*(1+TAMANO/100*3)))/D:N/Math.min(2,D)*(1+TAMANO/100*3))+'px';if(CEL)G.style.imageRendering='pixelated';
+ if(!calm&&MOVIMIENTO)setInterval(()=>{const al=()=>Math.round((Math.random()*500-250)*D)/D;if(!document.hidden)G.style.transform=`translate3d(${al()}px,${al()}px,0)`},1000/(2+MOVIMIENTO*.22));
 }
 $('#top').onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})};
 boot();
