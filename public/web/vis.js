@@ -249,13 +249,22 @@ function paso(c, w, h, t, s) {
 }
 // Fila0: la barra sin fila, todos con el pedido en el celular. Se funde sobre el rojo
 // portada mínima: una mesa, tres personas y una lámpara
+// portada: cada uno aporta una parte desde su compu y quien está en el medio las une en una sola pieza
 function mesa(c, w, h, t) {
   const ch = w < 620, y = h - 1.5, A = Math.min(h * .66, w * (ch ? .52 : .3)), m = w * (ch ? .5 : .64), D = A * .62; rect(c, 0, y, w, 1.5, '#39413f');
+  const u = ((t + 1.5) % 9) / 9, k = (a, b) => sm(clamp((u - a) / (b - a))), llega = k(0, .15), baja = k(.19, .33), suelta = k(.36, .45) * (1 - k(.74, .82)), sube = k(.84, .95), va = 1 - k(.88, .95);
+  const X = .215, alto = .13, ty = -.4 - alto, by = u > .95 ? -.68 : mix(-.68, ty, baja) - (.68 + ty) * sube, unida = baja === 1 && u < .95; // en alturas de persona, medido desde sus pies
   luzTecho(c, m, 0, Math.max(h * .1, y - A * 1.28), A * 1.05);
-  cuerpo(c, m - A * .06, y, A, 8, { f: t * .3 + 2, acc: '', mira: .14 + .05 * Math.sin(t * .5), manos: [null, [.2 + .01 * Math.sin(t * 1.1), -.5 + .02 * Math.sin(t * 1.7)]] });
-  for (const d of [1, -1]) { silla(c, m - d * D, y, A, d); cuerpo(c, m - d * D, y, A, d > 0 ? 1 : 7, { f: t * .3 + d, dir: d, sentado: 1, acc: '', mira: .1 + .04 * Math.sin(t * .5 + d), manos: [[.2, -.45], [.21 + .004 * Math.sin(t * 12 + d), -.445]] }) }
+  cuerpo(c, m - A * .17, y, A, 8, { f: t * .3 + 2, acc: '', mira: mix(.1, .24, baja) - .1 * sube, manos: [[mix(X - .085, .07, suelta), mix(by - .035, -.44, suelta)], [mix(X + .03, .13, suelta), mix(by - .055, -.425, suelta)]] });
+  for (const d of [1, -1]) { silla(c, m - d * D, y, A, d); cuerpo(c, m - d * D, y, A, d > 0 ? 1 : 7, { f: t * .3 + d, dir: d, sentado: 1, acc: '', mira: .1 - .1 * suelta + .03 * Math.sin(t * .5 + d), manos: [[.2, -.45], [.21 + .004 * Math.sin(t * 12 + d) * (1 - suelta), -.445]] }) }
   const x = m - A * .5; rect(c, x, y - A * .4, A, A * .024, '#c4cbc6'); for (const z of [.04, .94]) rect(c, x + A * z, y - A * .38, A * .02, A * .38, '#4d5957');
   for (const d of [1, -1]) notebook(c, m - d * (D - A * .2), y - A * .4, A, d);
+  // las tres partes
+  const cx = m + A * (X - .17), piso = y + A * (unida ? by + alto : -.4), r = A * .008, px = (x, Y, an, al, col, som) => { rect(c, cx + A * x, Y, A * an, A * al, col, r); rect(c, cx + A * x, Y, A * an * .28, A * al, som, r) };
+  c.save(); c.globalAlpha = Math.min(llega * 1.6, 1) * va; const sep = .1 * (1 - llega); px(-.095 - sep, piso - A * alto, .062, alto, TN.m[0], TN.m[1]); px(.033 + sep, piso - A * alto, .062, alto, TN.c[0], TN.c[1]);
+  c.globalAlpha = u > .95 ? k(.95, 1) : va; const yb = y + A * (u > .95 ? -.68 : by) - A * .05; rect(c, cx - A * .11, yb, A * .22, A * .05, TEAL, r); rect(c, cx - A * .11, yb + A * .034, A * .22, A * .016, TN.t[1], r);
+  const luz = k(.31, .35) * (1 - k(.4, .56)); if (luz > 0) { c.globalAlpha = luz; rect(c, cx - A * .11, yb, A * .22, A * .05, '#7ff3ee', r) } // al encajar, se enciende
+  c.restore();
 }
 /* ---------- multitud desde arriba ---------- */
 /* ---------- código: las mismas personas, escritas con letras ---------- */
