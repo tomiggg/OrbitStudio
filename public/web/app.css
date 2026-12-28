@@ -220,6 +220,9 @@ body.m[data-fam=h] .a1 .cutw,body.m[data-fam=h] .a1 .w2{position:relative;inset:
 .c4 .tapa .ln{font-size:clamp(16px,1.35vw,21px);min-height:2.7em}.c4 .tik{padding:18px 18px 20px}.c4 .tik b{font-size:min(4.2vw,9svh)}.c4 .tik em{font-size:clamp(13px,1.15vw,17px);white-space:nowrap}.c4 .pila span{padding:16px clamp(11px,1.1vw,16px) 44px;letter-spacing:-.02em;font-size:clamp(13px,1.12vw,17px);white-space:nowrap}
 .pb .un{max-width:min(28vw,19em)}.c4[data-ab] .pr.on{flex-grow:15}.c4 .in{width:calc(100vw*15/18)}.c4 .ch .lg{height:30px}}
 @media(max-width:760px),(max-aspect-ratio:1/1){.lo .lp{height:14vw;margin:1vw 0}.tapa .ch .lp{transform:none;height:28px}.pr.pb:not(.on):not(.min){height:max(58svh,440px)}.pb .fs img,.pb .tapa:hover .fs img{height:78%}.pb .iz .pas{order:1}.pb .iz h2{font-size:9.6vw}.pj .pb .ven>div{aspect-ratio:4/3}}
+/* cómo se define cada trabajo */
+.lis{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:14svh var(--g) 18svh}.lis strong{display:block;font-weight:500;font-size:min(3.3vw,50px);line-height:1;letter-spacing:-.055em;margin-bottom:14px}.lis p{font-size:18px;color:#a9afab;max-width:19em}
+@media(max-width:760px),(max-aspect-ratio:1/1){.lis{grid-template-columns:1fr}.lis strong{font-size:9.4vw;margin-bottom:8px}}
 /* cambio de idioma, al pie del menú */
 #menu .idi{display:inline-block;margin-top:34px;font-size:15px;color:inherit;opacity:.7;text-underline-offset:.25em}
 #menu .idi:hover{opacity:1}
