@@ -252,7 +252,9 @@ function paso(c, w, h, t, s) {
 function mesa(c, w, h, t) {
   const ch = w < 620, y = h - 1.5, A = Math.min(h * .66, w * (ch ? .52 : .3)), m = w * (ch ? .5 : .64), D = A * .62; rect(c, 0, y, w, 1.5, '#39413f');
   luzTecho(c, m, 0, Math.max(h * .1, y - A * 1.28), A * 1.05);
-  cuerpo(c, m - A * .06, y, A, 8, { f: t * .3 + 2, acc: '', mira: .14 + .05 * Math.sin(t * .5), manos: [null, [.2 + .01 * Math.sin(t * 1.1), -.5 + .02 * Math.sin(t * 1.7)]] });
+  // quien coordina repasa el trabajo en una tablet y cada tanto levanta la vista hacia la pantalla de al lado
+  const v = .5 + .5 * Math.sin(t * .55), mirar = sm(clamp((v - .62) / .3)), toque = Math.max(0, Math.sin(t * 2.3)) * (1 - mirar);
+  cuerpo(c, m - A * .04, y, A, 8, { f: t * .3 + 2, acc: '', mira: mix(.27, .08, mirar), manos: [[.17, -.615], [.135, -.585]], antes(c) { c.save(); c.translate(.168, -.625); c.rotate(.62); rect(c, -.009, -.088, .018, .176, '#0b0e0e', .006); rect(c, -.0125, -.08, .005, .16, '#cfe9e6', .002); c.restore(); c.fillStyle = CARA[3][0]; c.beginPath(); c.ellipse(.158 - .012 * toque, -.668 + .012 * toque, .012, .018, .7, 0, TAU); c.fill() } });
   for (const d of [1, -1]) { silla(c, m - d * D, y, A, d); cuerpo(c, m - d * D, y, A, d > 0 ? 1 : 7, { f: t * .3 + d, dir: d, sentado: 1, acc: '', mira: .1 + .04 * Math.sin(t * .5 + d), manos: [[.2, -.45], [.21 + .004 * Math.sin(t * 12 + d), -.445]] }) }
   const x = m - A * .5; rect(c, x, y - A * .4, A, A * .024, '#c4cbc6'); for (const z of [.04, .94]) rect(c, x + A * z, y - A * .38, A * .02, A * .38, '#4d5957');
   for (const d of [1, -1]) notebook(c, m - d * (D - A * .2), y - A * .4, A, d);
